@@ -6,9 +6,6 @@
 package moe.rukamori.archivetune.ui.scaffold
 
 import android.os.Build
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -31,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +48,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import dev.chrisbanes.haze.HazeState
-import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
@@ -162,44 +157,20 @@ fun ScaffoldTopAppBar(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.about_appbar),
+                        painter = painterResource(R.drawable.launcher_foreground),
                         contentDescription = null,
                         modifier = Modifier
                             .size(35.dp)
                             .padding(end = 6.dp),
                     )
 
-                    if (currentRoute == Screens.Home.route) {
-                        var showGreeting by remember { mutableStateOf(false) }
-
-                        LaunchedEffect(Unit) {
-                            while (true) {
-                                delay(6000.milliseconds)
-                                showGreeting = !showGreeting
-                            }
-                        }
-
-                        Crossfade(
-                            targetState = showGreeting,
-                            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-                            label = "HomeTitleCrossfade",
-                            modifier = Modifier.weight(1f, fill = false),
-                        ) { isGreeting ->
-                            Text(
-                                text = if (isGreeting) getGreetingText() else stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    // PVSR Music: nome sempre visível na Início (sem alternar com a saudação).
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             },
             actions = {
@@ -230,16 +201,5 @@ fun ScaffoldTopAppBar(
                 navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         )
-    }
-}
-
-@Composable
-private fun getGreetingText(): String {
-    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-    return when (hour) {
-        in 5..11 -> stringResource(R.string.good_morning)
-        in 12..17 -> stringResource(R.string.good_afternoon)
-        in 18..23 -> stringResource(R.string.good_evening)
-        else -> stringResource(R.string.good_night)
     }
 }

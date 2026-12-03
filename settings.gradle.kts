@@ -47,6 +47,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "PVSRMusic"
 include(":app")
+include(":app-pvsr")
 include(":designsystem")
 include(":database")
 include(":core")

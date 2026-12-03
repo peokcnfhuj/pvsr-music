@@ -26,10 +26,8 @@ import kotlinx.coroutines.flow.first
 import moe.rukamori.archivetune.app.init.rememberAppSplashState
 import moe.rukamori.archivetune.constants.AppFontPreference
 import moe.rukamori.archivetune.constants.CustomFontUriKey
-import moe.rukamori.archivetune.constants.CustomThemeColorKey
 import moe.rukamori.archivetune.constants.DarkModeKey
 import moe.rukamori.archivetune.constants.DisableAnimationsKey
-import moe.rukamori.archivetune.constants.DynamicThemeKey
 import moe.rukamori.archivetune.constants.FontPreferenceKey
 import moe.rukamori.archivetune.constants.HomeBackgroundBrightnessKey
 import moe.rukamori.archivetune.constants.HomeBackgroundParallaxEnabledKey
@@ -48,12 +46,12 @@ import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.ui.PlayerViewModel
 import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.rememberDynamicThemeColor
 import moe.rukamori.archivetune.ui.scaffold.ScaffoldShell
 import moe.rukamori.archivetune.ui.screens.onboarding.OnboardingRoute
 import moe.rukamori.archivetune.ui.screens.settings.DarkMode
 import moe.rukamori.archivetune.ui.system.SystemBarController
 import moe.rukamori.archivetune.ui.theme.ArchiveTuneTheme
+import moe.rukamori.archivetune.ui.theme.DefaultThemeColor
 import moe.rukamori.archivetune.utils.SyncUtils
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.isLowRamDevice
@@ -98,8 +96,6 @@ fun YumaApp(
     val bottomSheetPageState = remember { BottomSheetPageState() }
     val menuState = remember { MenuState() }
 
-    val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = true)
-    val customThemeColorValue by rememberPreference(CustomThemeColorKey, defaultValue = "default")
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
     val defaultDisableAnimations = remember(activity) { activity.applicationContext.isLowRamDevice() }
     val disableAnimations by rememberPreference(
@@ -159,15 +155,6 @@ fun YumaApp(
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val pureBlack = pureBlackEnabled && useDarkTheme
 
-    val dynamicThemeColorState =
-        rememberDynamicThemeColor(
-            activity = activity,
-            playerConnection = playerConnection,
-            enableDynamicTheme = enableDynamicTheme,
-            customThemeColorValue = customThemeColorValue,
-            isSystemInDarkTheme = isSystemInDarkTheme,
-        )
-
     LaunchedEffect(legacyUseSystemFont) {
         if (!legacyUseSystemFont) return@LaunchedEffect
         val preferences = activity.dataStore.data.first()
@@ -179,8 +166,9 @@ fun YumaApp(
     ArchiveTuneTheme(
         darkTheme = useDarkTheme,
         pureBlack = pureBlack,
-        themeColor = dynamicThemeColorState.themeColor,
-        seedPalette = if (!enableDynamicTheme) dynamicThemeColorState.seedPalette else null,
+        // PVSR Music: verde fixo #1DB954 — sem tema dinâmico da capa do álbum.
+        themeColor = DefaultThemeColor,
+        seedPalette = null,
         disableAnimations = disableAnimations,
         fontPreference = fontPreference,
         customFontUri = customFontUri,

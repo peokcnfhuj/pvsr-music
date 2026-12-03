@@ -17,6 +17,9 @@ class AppearanceStateHolder(
     @Volatile
     private var hasExtractedColors = false
 
+    // PVSR Music: acento do tocador sempre verde #1DB954 — nunca muda com a capa do álbum.
+    private val pvsrGreen = Color.parseColor("#1DB954")
+
     init {
         updateUiState { current ->
             current.copy(
@@ -42,7 +45,7 @@ class AppearanceStateHolder(
                         current.gradientColor == Color.parseColor("#121212")
                     if (isDefault && !hasExtractedColors) {
                         current.copy(
-                            vibrantColor = colors.vibrant ?: current.vibrantColor,
+                            vibrantColor = pvsrGreen,
                             darkMutedColor = colors.darkMuted ?: current.darkMutedColor,
                             gradientColor = colors.gradient ?: current.gradientColor,
                         )
@@ -100,20 +103,20 @@ class AppearanceStateHolder(
         hasExtractedColors = true
         updateUiState {
             it.copy(
-                vibrantColor = vibrant,
+                vibrantColor = pvsrGreen,
                 darkMutedColor = darkMuted,
                 gradientColor = gradient,
             )
         }
         coroutineScope.launch {
-            settingsRepository.savePlayerColors(vibrant, darkMuted, gradient)
+            settingsRepository.savePlayerColors(pvsrGreen, darkMuted, gradient)
         }
     }
 
     fun resetColors() {
         updateUiState {
             it.copy(
-                vibrantColor = Color.WHITE,
+                vibrantColor = pvsrGreen,
                 darkMutedColor = Color.parseColor("#282828"),
                 gradientColor = Color.parseColor("#121212"),
             )

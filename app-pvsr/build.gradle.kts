@@ -7,7 +7,6 @@
 // caminho). O módulo :app atual (rebrand) não é tocado por este arquivo.
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -49,10 +48,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlin {
-        jvmToolchain(21)
-    }
-
     buildFeatures {
         compose = true
     }
@@ -61,6 +56,12 @@ android {
         warningsAsErrors = false
         abortOnError = false
     }
+}
+
+// AGP 9 (9.2.1): o plugin org.jetbrains.kotlin.android não existe mais —
+// o suporte a Kotlin vem embutido no AGP. Mesmo padrão do :app, que compila.
+kotlin {
+    jvmToolchain(21)
 }
 
 dependencies {

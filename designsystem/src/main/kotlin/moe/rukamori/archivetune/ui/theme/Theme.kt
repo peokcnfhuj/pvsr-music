@@ -7,7 +7,6 @@
 package moe.rukamori.archivetune.ui.theme
 
 import android.graphics.Bitmap
-import android.os.Build
 import android.util.Base64
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
@@ -17,8 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -77,8 +74,6 @@ fun ArchiveTuneTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val useSystemDynamicColor =
-        (seedPalette == null && themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
     val customFontFamily =
         produceState<FontFamily?>(
@@ -120,6 +115,7 @@ fun ArchiveTuneTheme(
 
     val appColorScheme =
         remember(seedPalette, themeColor, darkTheme) {
+            val generatedScheme =
             if (seedPalette != null) {
                 if (darkTheme) {
                     darkColorScheme(
@@ -145,16 +141,16 @@ fun ArchiveTuneTheme(
                     generateLightColorSchemeFromSeed(themeColor)
                 }
             }
+            // PVSR Music: acento verde fixo #1DB954 (estilo Spotify) em todas as telas.
+            generatedScheme.copy(
+                primary = DefaultThemeColor,
+                onPrimary = Color.Black,
+            )
         }
 
 
 
-    val baseColorScheme =
-        if (useSystemDynamicColor) {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        } else {
-            appColorScheme
-        }
+    val baseColorScheme = appColorScheme
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {

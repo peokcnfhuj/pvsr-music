@@ -4,11 +4,45 @@
     <string name="nav_home">Início</string>
     <string name="nav_search">Pesquisar</string>
     <string name="nav_library">Biblioteca</string>
-    <string name="miniplayer_empty">Nenhuma música tocando</string>
-    <string name="home_title">Início</string>
-    <string name="home_placeholder">Recomendações e atalhos das playlists chegam na Fase 2.</string>
+
+    <!-- Saudação da Início (por horário) -->
+    <string name="greeting_morning">Bom dia,</string>
+    <string name="greeting_afternoon">Boa tarde,</string>
+    <string name="greeting_evening">Boa noite,</string>
+    <string name="greeting_question">O que vamos ouvir hoje?</string>
+
+    <!-- Início -->
+    <string name="section_made_for_you">Feito para você</string>
+    <string name="section_trending">Tocando agora em alta</string>
+    <string name="playlist_liked">Músicas Curtidas</string>
+    <string name="playlist_liked_sub">137 músicas • Você curtiu</string>
+    <string name="playlist_discover">Descobertas PVSR</string>
+    <string name="playlist_discover_sub">Mix semanal • Novos lançamentos</string>
+    <string name="playlist_rock">Rock Nacional</string>
+    <string name="playlist_rock_sub">Skank, Legião, Titãs e mais</string>
+    <string name="playlist_lofi">Chill Lo-Fi</string>
+    <string name="playlist_lofi_sub">Beats para estudar e relaxar</string>
+    <string name="track_radar">Radar PVSR</string>
+    <string name="track_radar_sub">Atualizado hoje • 25 faixas</string>
+    <string name="track_levitar">Levitar</string>
+    <string name="track_levitar_sub">Eco Noturno • PVSR</string>
+
+    <!-- Pesquisar -->
     <string name="search_title">Pesquisar</string>
+    <string name="search_hint">O que você quer ouvir?</string>
+    <string name="search_browse">Navegar por categorias</string>
     <string name="search_placeholder">A busca (YouTube Music + Spotify) chega na Fase 2.</string>
-    <string name="library_title">Biblioteca</string>
+    <string name="search_category_music">Música</string>
+    <string name="search_category_podcasts">Podcasts</string>
+    <string name="search_category_live">Ao vivo</string>
+    <string name="search_category_charts">Paradas</string>
+    <string name="search_category_releases">Lançamentos</string>
+    <string name="search_category_genres">Gêneros</string>
+
+    <!-- Biblioteca -->
+    <string name="library_title">Sua Biblioteca</string>
     <string name="library_placeholder">Playlists, curtidas, álbuns e histórico chegam na Fase 2.</string>
+    <string name="chip_playlists">Playlists</string>
+    <string name="chip_artists">Artistas</string>
+    <string name="chip_albums">Álbuns</string>
 </resources>

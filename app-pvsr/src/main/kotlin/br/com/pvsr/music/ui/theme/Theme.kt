@@ -8,8 +8,10 @@ import androidx.compose.ui.graphics.Color
 // Verde Spotify, fixo como cor da marca. Sem cor dinâmica por capa de álbum:
 // foi a cor dinâmica que deixou o botão azul no app antigo (rebrand).
 val PvsrGreen = Color(0xFF1DB954)
+val PvsrGreenBright = Color(0xFF1ED760)
 val PvsrBackground = Color(0xFF121212)
 val PvsrSurface = Color(0xFF1E1E1E)
+val PvsrCard = Color(0xFF282828)
 val PvsrOnBackground = Color(0xFFFFFFFF)
 val PvsrOnSurfaceMuted = Color(0xFFB3B3B3)
 
@@ -24,6 +26,8 @@ private val PvsrColorScheme = darkColorScheme(
     onSurface = PvsrOnBackground,
     surfaceVariant = PvsrSurface,
     onSurfaceVariant = PvsrOnSurfaceMuted,
+    surfaceContainer = PvsrCard,
+    surfaceContainerHigh = PvsrCard,
 )
 
 @Composable

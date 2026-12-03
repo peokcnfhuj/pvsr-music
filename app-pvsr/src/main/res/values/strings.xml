@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PVSR Music</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_search">Pesquisar</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="miniplayer_empty">Nenhuma música tocando</string>
+    <string name="home_title">Início</string>
+    <string name="home_placeholder">Recomendações e atalhos das playlists chegam na Fase 2.</string>
+    <string name="search_title">Pesquisar</string>
+    <string name="search_placeholder">A busca (YouTube Music + Spotify) chega na Fase 2.</string>
+    <string name="library_title">Biblioteca</string>
+    <string name="library_placeholder">Playlists, curtidas, álbuns e histórico chegam na Fase 2.</string>
+</resources>

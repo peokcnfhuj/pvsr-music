@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pvsr_green">#1DB954</color>
+    <color name="pvsr_background">#121212</color>
+    <color name="pvsr_surface">#1E1E1E</color>
+    <color name="ic_launcher_background">#1DB954</color>
+</resources>

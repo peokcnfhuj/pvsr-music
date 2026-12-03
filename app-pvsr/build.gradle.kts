@@ -1,0 +1,104 @@
+// Módulo :app-pvsr — PVSR Music novo, do zero (opção B: dentro do fork).
+// Adaptado do scaffold de ~/workspace/pvsr-music-app/ (Fase 0).
+//
+// Regra de ouro deste módulo: os motores são referenciados NO LUGAR, por
+// dependência Gradle — nenhum arquivo de motor foi copiado para cá (a cópia
+// foi barrada por segurança e não pode ser tentada de novo, por nenhum
+// caminho). O módulo :app atual (rebrand) não é tocado por este arquivo.
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose.compiler)
+}
+
+android {
+    namespace = "br.com.pvsr.music"
+    // SDK 37: igual ao :app e ao plano. O runner do GitHub Actions traz a
+    // 37 pré-instalada (foi assim que o build do rebrand compilou). O
+    // scaffold local usava 36 porque a 37 não existe para download (404).
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "br.com.pvsr.music"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    buildTypes {
+        debug {
+            // Testes lado a lado com o rebrand (decisão do Reis): o app de
+            // teste instala como br.com.pvsr.music.dev — o debug do rebrand
+            // é br.com.pvsr.music.debug, então os dois cabem juntos.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
+        release {
+            // ATENÇÃO (v1): o release do app novo e o do rebrand têm o
+            // mesmo applicationId (br.com.pvsr.music) — os dois não cabem
+            // instalados juntos como release. Só o debug é construído por
+            // enquanto; o ID final se resolve na v1 (o módulo do rebrand
+            // sai ou muda de ID). Não assinar este release sem decidir isso.
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    kotlin {
+        jvmToolchain(21)
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    lint {
+        warningsAsErrors = false
+        abortOnError = false
+    }
+}
+
+dependencies {
+    // UI nova (Compose) — mesmos aliases do :app.
+    implementation(libs.activity)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.util)
+    implementation(libs.material3)
+    implementation(libs.navigation)
+    implementation(libs.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    compileOnly("androidx.compose.ui:ui-tooling-preview:${libs.versions.compose.get()}")
+    debugImplementation("androidx.compose.ui:ui-tooling-preview:${libs.versions.compose.get()}")
+
+    // Motores referenciados NO LUGAR (Fase 1 — nada copiado). Todos já
+    // compilam neste projeto como dependências do :app.
+    implementation(project(":core"))                        // fachada -> :core:innertube (YouTube Music)
+    implementation(project(":spotifycore"))                // catálogo/busca Spotify (só catálogo — áudio vem do YouTube)
+    implementation(project(":flaccore"))                   // FLAC (desligado por padrão na v1)
+    implementation(project(":cipher-api"))                 // contrato do decifrador de assinatura
+    implementation(project(":morideobfuscator"))           // cifra Rhino (fallback)
+    implementation(project(":morideobfuscator-quickjs"))   // cifra QuickJS (preferido)
+    implementation(project(":lyrics:kugou"))
+    implementation(project(":lyrics:lrclib"))
+    implementation(project(":lyrics:simpmusic"))
+    implementation(project(":lyrics:betterlyrics"))
+    implementation(project(":lyrics:unison"))
+    implementation(project(":lyrics:youlyplus"))
+    implementation(project(":core:audio-dsp"))             // EQ/DSP (só processadores sem JNI na v1)
+    implementation(project(":lastfm"))                     // atrás de flag; chaves via initialize(), nunca fixas
+    implementation(project(":canvas"))                     // Fase 4; fora da v1
+
+    // NÃO incluído nesta fase (ver AUDITORIA.md):
+    // - :database — depende de :designsystem (só por um resize de URL,
+    //   §1.1). A correção (remover essa dependência) entra na Fase 1.
+    // - :shazamkit — fora da v1. :addons e :moriextractor — inviáveis na v1.
+    // - :designsystem — é a UI antiga; não é dependência (só o motor de
+    //   karaokê será copiado com crédito, na Fase 4).
+}

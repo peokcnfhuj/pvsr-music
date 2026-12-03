@@ -76,7 +76,10 @@ fun PlayerToolbar(
             .height(56.dp)
     ) {
         if (!state.isImmersiveEnabled) {
-            val subtitle = state.queueTitle?.takeIf { it.isNotBlank() } ?: state.album?.takeIf { it.isNotBlank() }
+            val subtitle = state.queueTitle?.takeIf { it.isNotBlank() }
+                ?: state.album?.takeIf { it.isNotBlank() }
+                // PVSR Music: nome visível no tocador quando não há fila/álbum.
+                ?: stringResource(R.string.app_name)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

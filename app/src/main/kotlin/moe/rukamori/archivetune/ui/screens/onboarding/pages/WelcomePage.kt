@@ -13,6 +13,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,12 +29,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -66,7 +64,8 @@ internal fun WelcomePage(
     pageIndex: Int,
 ) {
     val page = uiState.pages[pageIndex]
-    val avatarShape = MaterialShapes.Cookie4Sided.toShape()
+    // PVSR Music: logo verde no lugar do blob — sem a forma Cookie da Yuma.
+    val avatarShape = RoundedCornerShape(48.dp)
 
     val infiniteTransition = rememberInfiniteTransition(label = "avatarEffects")
     val rotationAngle by infiniteTransition.animateFloat(
@@ -145,10 +144,9 @@ internal fun WelcomePage(
                         ) {}
                     }
 
-                    Icon(
-                        painter = painterResource(id = R.drawable.about_splash),
+                    Image(
+                        painter = painterResource(id = R.drawable.launcher_foreground),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(150.dp),
                     )
                 }

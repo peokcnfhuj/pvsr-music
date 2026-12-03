@@ -3,8 +3,6 @@ package br.com.pvsr.music
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,6 +34,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import br.com.pvsr.music.ui.common.BrandHeader
+import br.com.pvsr.music.ui.common.CoverArt
+import br.com.pvsr.music.ui.common.GreenPlayButton
 import br.com.pvsr.music.ui.home.HomeScreen
 import br.com.pvsr.music.ui.library.LibraryScreen
 import br.com.pvsr.music.ui.search.SearchScreen
@@ -53,10 +54,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private sealed class Destination(val route: String, val labelRes: Int) {
-    data object Home : Destination("home", R.string.nav_home)
-    data object Search : Destination("search", R.string.nav_search)
-    data object Library : Destination("library", R.string.nav_library)
+private sealed class Destination(val route: String, val labelRes: Int, val iconRes: Int) {
+    data object Home : Destination("home", R.string.nav_home, R.drawable.ic_home)
+    data object Search : Destination("search", R.string.nav_search, R.drawable.ic_search)
+    data object Library : Destination("library", R.string.nav_library, R.drawable.ic_library)
 }
 
 @Composable
@@ -64,6 +65,7 @@ private fun MainScreen() {
     val navController = rememberNavController()
     val destinations = listOf(Destination.Home, Destination.Search, Destination.Library)
     Scaffold(
+        topBar = { BrandHeader() },
         bottomBar = {
             Column {
                 MiniPlayerStub()
@@ -84,7 +86,13 @@ private fun MainScreen() {
                                     restoreState = true
                                 }
                             },
-                            icon = { PvsrDot(selected) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(destination.iconRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            },
                             label = { Text(stringResource(destination.labelRes)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedTextColor = PvsrGreen,
@@ -112,16 +120,6 @@ private fun MainScreen() {
 }
 
 @Composable
-private fun PvsrDot(selected: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(if (selected) PvsrGreen else MaterialTheme.colorScheme.onSurfaceVariant),
-    )
-}
-
-@Composable
 private fun MiniPlayerStub() {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -133,29 +131,27 @@ private fun MiniPlayerStub() {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(PvsrGreen),
-            ) {
-                Text("♪", color = Color.Black, fontSize = 20.sp)
-            }
+            CoverArt(
+                gradient = listOf(Color(0xFF00695C), Color(0xFF0B3D1E)),
+                iconRes = R.drawable.ic_music_note,
+                size = 48.dp,
+            )
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = stringResource(R.string.track_levitar),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 )
                 Text(
-                    text = stringResource(R.string.miniplayer_empty),
+                    text = stringResource(R.string.track_levitar_sub),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                 )
             }
+            Spacer(modifier = Modifier.width(12.dp))
+            GreenPlayButton(48.dp)
         }
     }
 }

@@ -72,6 +72,10 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.util)
     implementation(libs.material3)
+    // Tema de Views do app (Theme.Material3.DayNight.NoActionBar, pai do
+    // Theme.PVSRMusic em themes.xml) — vem do Material Components, NÃO do
+    // material3 do Compose. Sem ele o AAPT falha em processDebugResources.
+    implementation(libs.google.material)
     implementation(libs.navigation)
     implementation(libs.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)

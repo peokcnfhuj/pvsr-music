@@ -43,7 +43,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import moe.rukamori.archivetune.constants.AppFontPreference
 import moe.rukamori.archivetune.core.common.math.calculateGradientDistanceScore
 
-val DefaultThemeColor = Color(0xFFED5564)
+val DefaultThemeColor = Color(0xFF1DB954)
 val LocalArchiveTuneFontPreference = staticCompositionLocalOf { AppFontPreference.DEFAULT }
 val LocalArchiveTuneFontFamily = staticCompositionLocalOf<FontFamily> { AppFontFamily }
 val LocalDisableAnimations = staticCompositionLocalOf { false }

@@ -6,7 +6,7 @@ import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
 
 data class UserSettings(
     val isDarkTheme: Boolean = true,
-    val themeColorHex: String = "ED5564",
+    val themeColorHex: String = "1DB954",
     val fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
 )
 

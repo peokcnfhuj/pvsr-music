@@ -40,7 +40,7 @@ import androidx.navigation.compose.rememberNavController
 
 // Оставляем только базовые сочные акценты для фолбэка приложения
 val TargetAccentColors = listOf(
-    Color(0xFFED5564), // Дефолтный красный Yuma
+    Color(0xFF1DB954), // Verde padrão PVSR Music
     Color(0xFF4A90D9), // Синий
     Color(0xFF1DB954), // Зелёный
     Color(0xFF9B59B6), // Пурпурный
@@ -55,7 +55,7 @@ val TargetAccentColors = listOf(
 fun PalettePickerScreen(navController: NavController) {
     val (customThemeColor, onCustomThemeColorChange) = rememberPreference(
         CustomThemeColorKey,
-        defaultValue = "#ED5564"
+        defaultValue = "#1DB954"
     )
 
     YumaSettingsScaffold(
@@ -86,7 +86,7 @@ fun PalettePickerScreen(navController: NavController) {
                     ) {
                         rowColors.forEach { color ->
                             val hexString = String.format("#%06X", 0xFFFFFF and color.toArgb())
-                            val isSelected = customThemeColor == hexString || (customThemeColor == "default" && hexString == "#ED5564")
+                            val isSelected = customThemeColor == hexString || (customThemeColor == "default" && hexString == "#1DB954")
 
                             Box(
                                 modifier = Modifier

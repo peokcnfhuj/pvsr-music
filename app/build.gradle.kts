@@ -50,11 +50,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-    applicationId = "re.muwmix.yumaplayer"
+    applicationId = "br.com.pvsr.music"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.2.0-RC.3"
+        versionCode = 1
+        versionName = "1.0.0"
 
         manifestPlaceholders["appName"] = "@string/app_name"
 

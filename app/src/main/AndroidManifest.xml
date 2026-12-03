@@ -82,7 +82,7 @@
                     android:scheme="archivetune" />
                 <data
                     android:host="together"
-                    android:scheme="yumaplayer" />
+                    android:scheme="pvsrmusic" />
             </intent-filter>
 
             <!-- Youtube filter -->

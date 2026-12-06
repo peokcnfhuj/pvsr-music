@@ -23,6 +23,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val repeatMode get() = player.repeatMode
     val shuffleEnabled get() = player.shuffleEnabled
 
+    val favoritesStore get() = app.favoritesStore
+
+    /** Liga/desliga o coração da faixa tocando (curtida salva no aparelho). */
+    fun toggleFavorite(track: Track) = favoritesStore.toggle(track)
+
     fun togglePlayPause() = player.togglePlayPause()
     fun next() = player.next()
     fun previous() = player.previous()

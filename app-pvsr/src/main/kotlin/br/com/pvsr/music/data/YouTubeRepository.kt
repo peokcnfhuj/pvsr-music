@@ -14,6 +14,7 @@ import moe.rukamori.archivetune.innertube.models.PlaylistItem
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import moe.rukamori.archivetune.innertube.pages.ChartsPage
 
 class YouTubeRepository(private val sessionStore: SessionStore) {
 
@@ -109,6 +110,20 @@ class YouTubeRepository(private val sessionStore: SessionStore) {
             if (songs.isEmpty() && cards.isEmpty()) null
             else HomeSection(title = section.title, songs = songs, cards = cards)
         }
+    }
+
+    /**
+     * Músicas mais virais do Brasil, de verdade: as paradas oficiais do
+     * YouTube Music (em alta + mais tocadas). Funciona sem login.
+     */
+    suspend fun trendingSongs(): List<Track> = withContext(Dispatchers.IO) {
+        val page = YouTube.getChartsPage().getOrThrow()
+        val viral = page.sections.filter {
+            it.chartType == ChartsPage.ChartType.TRENDING ||
+                it.chartType == ChartsPage.ChartType.TOP
+        }
+        val source = viral.ifEmpty { page.sections }
+        source.flatMap { it.items }.mapNotNull { (it as? SongItem)?.toTrack() }
     }
 
     /** Busca de verdade no YouTube Music. */

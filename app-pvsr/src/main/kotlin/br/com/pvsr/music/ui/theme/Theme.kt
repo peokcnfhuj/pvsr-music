@@ -9,7 +9,8 @@ import androidx.compose.ui.graphics.Color
 // foi a cor dinâmica que deixou o botão azul no app antigo (rebrand).
 val PvsrGreen = Color(0xFF1DB954)
 val PvsrGreenBright = Color(0xFF1ED760)
-val PvsrBackground = Color(0xFF121212)
+// Preto espacial: fundo preto puro, como no mockup de referência.
+val PvsrBackground = Color(0xFF000000)
 val PvsrSurface = Color(0xFF1E1E1E)
 val PvsrCard = Color(0xFF282828)
 val PvsrOnBackground = Color(0xFFFFFFFF)

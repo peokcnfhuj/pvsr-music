@@ -8,6 +8,7 @@ package br.com.pvsr.music
 
 import android.app.Application
 import br.com.pvsr.music.cipher.CipherInit
+import br.com.pvsr.music.data.FavoritesStore
 import br.com.pvsr.music.data.SessionStore
 import br.com.pvsr.music.data.SpotifyRepository
 import br.com.pvsr.music.data.YouTubeRepository
@@ -33,6 +34,8 @@ class PvsrApp : Application() {
 
     lateinit var sessionStore: SessionStore
         private set
+    lateinit var favoritesStore: FavoritesStore
+        private set
     lateinit var youTubeRepository: YouTubeRepository
         private set
     lateinit var spotifyRepository: SpotifyRepository
@@ -47,6 +50,7 @@ class PvsrApp : Application() {
         installSpotifyHashRefresher()
 
         sessionStore = SessionStore(this)
+        favoritesStore = FavoritesStore(this)
         youTubeRepository = YouTubeRepository(sessionStore)
         spotifyRepository = SpotifyRepository(sessionStore, youTubeRepository)
         playerRepository = PlayerRepository(this, spotifyRepository, youTubeRepository, applicationScope)

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -96,8 +97,23 @@ private fun MainScreen() {
 
     RequestNotificationPermission()
 
+    /** Troca de aba guardando o estado da aba anterior (volta como estava). */
+    val navigateToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
-        topBar = { if (isMainTab) BrandHeader() },
+        topBar = {
+            if (isMainTab) {
+                BrandHeader(onSearchClick = { navigateToTab(Destination.Search.route) })
+            }
+        },
         bottomBar = {
             if (isMainTab) {
                 Column {
@@ -105,21 +121,13 @@ private fun MainScreen() {
                         playerViewModel = playerViewModel,
                         onOpenPlayer = { navController.navigate(PlayerRoute) },
                     )
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    NavigationBar(containerColor = Color.Black) {
                         destinations.forEach { destination ->
                             val selected =
                                 currentDestination?.hierarchy?.any { it.route == destination.route } == true
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = {
-                                    navController.navigate(destination.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
+                                onClick = { navigateToTab(destination.route) },
                                 icon = {
                                     Icon(
                                         painter = painterResource(destination.iconRes),
@@ -164,12 +172,15 @@ private fun MainScreen() {
 
 /** Mini-player de verdade: mostra a faixa tocando e o play/pause funciona.
  *  Barra verde flutuante, igual ao mockup de referência: fundo verde
- *  #1DB954, texto preto e botão redondo preto com o ícone verde. */
+ *  #1DB954, texto preto, coração (curtir de verdade, salvo no aparelho)
+ *  e botão redondo preto com o ícone verde. */
 @Composable
 private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Unit) {
     val track by playerViewModel.currentTrack.collectAsState()
     val isPlaying by playerViewModel.isPlaying.collectAsState()
+    val favoriteIds by playerViewModel.favoritesStore.favoriteIds.collectAsState()
     val current = track ?: return
+    val isFavorite = current.videoId.isNotBlank() && favoriteIds.contains(current.videoId)
     Surface(
         color = PvsrGreen,
         shape = RoundedCornerShape(16.dp),
@@ -208,7 +219,22 @@ private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Uni
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            IconButton(
+                onClick = { playerViewModel.toggleFavorite(current) },
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isFavorite) R.drawable.ic_heart else R.drawable.ic_heart_outline,
+                    ),
+                    contentDescription = stringResource(
+                        if (isFavorite) R.string.menu_unfavorite else R.string.menu_favorite,
+                    ),
+                    tint = Color.Black,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier

@@ -48,6 +48,7 @@ fun LibraryScreen(onLoginClick: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
     val tab by viewModel.tab.collectAsState()
     val playError by viewModel.playError.collectAsState()
+    val favorites by viewModel.favorites.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -62,6 +63,33 @@ fun LibraryScreen(onLoginClick: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp,
             )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // Curtidas locais (coração): aparecem sempre, até sem login.
+        item {
+            Text(
+                text = stringResource(R.string.library_local_favorites),
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            if (favorites.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.library_no_local_favorites),
+                    color = PvsrOnSurfaceMuted,
+                    fontSize = 14.sp,
+                )
+            } else {
+                favorites.forEach { track ->
+                    SongRow(
+                        track = track,
+                        onClick = { viewModel.play(track, favorites) },
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
             Spacer(modifier = Modifier.height(16.dp))
         }
 

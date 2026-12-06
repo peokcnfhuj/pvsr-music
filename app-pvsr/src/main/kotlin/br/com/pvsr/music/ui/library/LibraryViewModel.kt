@@ -50,6 +50,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val _playError = MutableStateFlow<String?>(null)
     val playError: StateFlow<String?> = _playError.asStateFlow()
 
+    /** Curtidas locais (coração) — não precisam de login, vivem no aparelho. */
+    val favorites: StateFlow<List<Track>> get() = app.favoritesStore.favorites
+
     init {
         load()
     }

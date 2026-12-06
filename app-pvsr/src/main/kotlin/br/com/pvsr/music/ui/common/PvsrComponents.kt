@@ -2,6 +2,7 @@ package br.com.pvsr.music.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +37,7 @@ import br.com.pvsr.music.ui.theme.PvsrGreen
 import br.com.pvsr.music.ui.theme.PvsrGreenBright
 import br.com.pvsr.music.ui.theme.PvsrOnSurfaceMuted
 import br.com.pvsr.music.ui.theme.PvsrSurface
+import coil3.compose.AsyncImage
 
 /**
  * Marca do PVSR Music: círculo verde com três barras de som pretas.
@@ -127,8 +130,7 @@ fun BrandHeader() {
 
 /**
  * Capa de playlist/faixa desenhada em código: gradiente + ícone grande
- * translúcido. Sem imagens externas — as capas reais chegam com os dados
- * na Fase 2.
+ * translúcido. É o fundo de reserva do CoverImage quando não há foto.
  */
 @Composable
 fun CoverArt(
@@ -150,6 +152,42 @@ fun CoverArt(
             tint = Color.White.copy(alpha = 0.35f),
             modifier = Modifier.size(size * 0.45f),
         )
+    }
+}
+
+/**
+ * Capa real: foto da capa (URL do YouTube Music / Spotify) por cima do
+ * gradiente. Sem URL, vira o CoverArt de gradiente. O gradiente fica
+ * atrás também enquanto a foto carrega ou se ela falhar.
+ */
+@Composable
+fun CoverImage(
+    imageUrl: String?,
+    gradient: List<Color>,
+    @DrawableRes iconRes: Int,
+    modifier: Modifier,
+    corner: Dp = 8.dp,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(corner))
+            .background(Brush.linearGradient(colors = gradient)),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.35f),
+            modifier = Modifier.size(28.dp),
+        )
+        if (!imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
     }
 }
 
@@ -180,28 +218,24 @@ fun PlaylistCard(
     gradient: List<Color>,
     @DrawableRes iconRes: Int,
     modifier: Modifier = Modifier,
+    imageUrl: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(PvsrCard)
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(10.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
+        CoverImage(
+            imageUrl = imageUrl,
+            gradient = gradient,
+            iconRes = iconRes,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(140.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Brush.linearGradient(colors = gradient)),
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.35f),
-                modifier = Modifier.size(56.dp),
-            )
-        }
+                .height(140.dp),
+        )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = title,
@@ -230,6 +264,9 @@ fun TrackRow(
     @DrawableRes iconRes: Int,
     showPlayButton: Boolean = false,
     modifier: Modifier = Modifier,
+    imageUrl: String? = null,
+    badge: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -237,12 +274,14 @@ fun TrackRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(PvsrCard)
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(12.dp),
     ) {
-        CoverArt(
+        CoverImage(
+            imageUrl = imageUrl,
             gradient = gradient,
             iconRes = iconRes,
-            size = 56.dp,
+            modifier = Modifier.size(56.dp),
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -261,6 +300,14 @@ fun TrackRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (!badge.isNullOrBlank()) {
+                Text(
+                    text = badge,
+                    color = PvsrGreen,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         if (showPlayButton) {
             Spacer(modifier = Modifier.width(12.dp))

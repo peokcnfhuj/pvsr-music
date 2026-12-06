@@ -31,7 +31,12 @@
     <string name="search_title">Pesquisar</string>
     <string name="search_hint">O que você quer ouvir?</string>
     <string name="search_browse">Navegar por categorias</string>
-    <string name="search_placeholder">A busca (YouTube Music + Spotify) chega na Fase 2.</string>
+    <string name="search_placeholder">Busca no YouTube Music e no Spotify.</string>
+    <string name="search_section_youtube">YouTube Music</string>
+    <string name="search_section_spotify">Spotify</string>
+    <string name="search_spotify_note">Músicas do Spotify tocam com áudio do YouTube Music.</string>
+    <string name="search_empty">Nada encontrado. Tente outro termo.</string>
+    <string name="search_loading">Buscando…</string>
     <string name="search_category_music">Música</string>
     <string name="search_category_podcasts">Podcasts</string>
     <string name="search_category_live">Ao vivo</string>
@@ -41,8 +46,51 @@
 
     <!-- Biblioteca -->
     <string name="library_title">Sua Biblioteca</string>
-    <string name="library_placeholder">Playlists, curtidas, álbuns e histórico chegam na Fase 2.</string>
+    <string name="library_placeholder">Faça login para ver suas playlists, curtidas e álbuns.</string>
+    <string name="library_login_button">Entrar com YouTube Music ou Spotify</string>
+    <string name="library_liked_songs">Músicas Curtidas</string>
+    <string name="library_spotify_playlists">Playlists do Spotify</string>
+    <string name="library_loading">Carregando sua biblioteca…</string>
+    <string name="chip_liked">Curtidas</string>
     <string name="chip_playlists">Playlists</string>
     <string name="chip_artists">Artistas</string>
     <string name="chip_albums">Álbuns</string>
+
+    <!-- Tocador -->
+    <string name="player_queue">Na fila</string>
+    <string name="player_unknown">Música desconhecida</string>
+    <string name="player_loading">Carregando áudio…</string>
+    <string name="player_error">Não foi possível tocar esta música. Tente outra.</string>
+    <string name="player_audio_from_youtube">Áudio: YouTube Music</string>
+    <string name="player_repeat_off">Repetir desligado</string>
+    <string name="player_repeat_all">Repetir tudo</string>
+    <string name="player_repeat_one">Repetir uma</string>
+    <string name="player_shuffle_on">Aleatório ligado</string>
+    <string name="player_shuffle_off">Aleatório desligado</string>
+
+    <!-- Login / contas -->
+    <string name="login_title">Contas</string>
+    <string name="login_youtube_title">YouTube Music</string>
+    <string name="login_youtube_steps">1. Abra o YouTube Music no navegador do celular e faça login.\n2. Abra as ferramentas do navegador e copie o valor do cookie da sessão.\n3. Cole o cookie abaixo e toque em Conectar.</string>
+    <string name="login_youtube_cookie_hint">Cole o cookie do YouTube aqui</string>
+    <string name="login_youtube_potoken_hint">poToken (opcional)</string>
+    <string name="login_youtube_connect">Conectar YouTube Music</string>
+    <string name="login_youtube_connected">YouTube Music conectado</string>
+    <string name="login_spotify_title">Spotify</string>
+    <string name="login_spotify_steps">1. Abra o Spotify Web no navegador do celular e faça login.\n2. Copie o valor do cookie chamado sp_dc.\n3. Cole abaixo e toque em Conectar.</string>
+    <string name="login_spotify_spdc_hint">Cole o sp_dc aqui</string>
+    <string name="login_spotify_connect">Conectar Spotify</string>
+    <string name="login_spotify_connected">Spotify conectado</string>
+    <string name="login_not_connected">Não conectado</string>
+    <string name="login_disconnect">Desconectar</string>
+    <string name="login_connecting">Conectando…</string>
+    <string name="login_error_cookie">Cookie inválido ou expirado. Copie de novo e tente outra vez.</string>
+    <string name="login_error_network">Sem conexão. Verifique a internet e tente de novo.</string>
+    <string name="login_never_password">O app nunca pede a sua senha — só o cookie, que fica guardado criptografado neste aparelho.</string>
+
+    <!-- Geral -->
+    <string name="error_loading">Não foi possível carregar. Toque para tentar de novo.</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="loading">Carregando…</string>
+    <string name="home_error">Não foi possível carregar a Início. Verifique a internet.</string>
 </resources>

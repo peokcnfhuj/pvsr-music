@@ -82,6 +82,26 @@ dependencies {
     compileOnly("androidx.compose.ui:ui-tooling-preview:${libs.versions.compose.get()}")
     debugImplementation("androidx.compose.ui:ui-tooling-preview:${libs.versions.compose.get()}")
 
+    // Reprodução de áudio (Media3) — ExoPlayer + sessão de mídia para tocar
+    // em segundo plano, notificação e controles de fone.
+    implementation(libs.media3)
+    implementation(libs.media3.session)
+
+    // Capas reais (Coil 3) — as capas chegam por URL nos dados do
+    // YouTube Music / Spotify; sem ele só haveria gradiente.
+    implementation(libs.coil)
+    implementation(libs.coil.network.okhttp)
+
+    // Cofre dos cookies de login (sp_dc, cookie do YouTube, poToken) —
+    // nunca em texto aberto, como exige o PLANO.md.
+    implementation("androidx.security:security-crypto:1.1.0-alpha07")
+
+    // Ktor direto (como no :app): os motores declaram o Ktor como
+    // implementation, então o PvsrApp não o enxergaria sem isso — é o
+    // que faz o fetch do SpotifyHashDiscovery (gqlClient.get + bodyAsText).
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+
     // Motores referenciados NO LUGAR (Fase 1 — nada copiado). Todos já
     // compilam neste projeto como dependências do :app.
     implementation(project(":core"))                        // fachada -> :core:innertube (YouTube Music)

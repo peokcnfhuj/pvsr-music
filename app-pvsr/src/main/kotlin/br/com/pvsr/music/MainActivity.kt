@@ -1,8 +1,14 @@
 package br.com.pvsr.music
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,15 +26,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -35,10 +48,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.pvsr.music.ui.common.BrandHeader
-import br.com.pvsr.music.ui.common.CoverArt
-import br.com.pvsr.music.ui.common.GreenPlayButton
+import br.com.pvsr.music.ui.common.CoverImage
 import br.com.pvsr.music.ui.home.HomeScreen
 import br.com.pvsr.music.ui.library.LibraryScreen
+import br.com.pvsr.music.ui.login.LoginScreen
+import br.com.pvsr.music.ui.player.PlayerScreen
+import br.com.pvsr.music.ui.player.PlayerViewModel
 import br.com.pvsr.music.ui.search.SearchScreen
 import br.com.pvsr.music.ui.theme.PVSRMusicTheme
 import br.com.pvsr.music.ui.theme.PvsrGreen
@@ -60,48 +75,63 @@ private sealed class Destination(val route: String, val labelRes: Int, val iconR
     data object Library : Destination("library", R.string.nav_library, R.drawable.ic_library)
 }
 
+private const val PlayerRoute = "player"
+private const val LoginRoute = "login"
+
 @Composable
 private fun MainScreen() {
     val navController = rememberNavController()
     val destinations = listOf(Destination.Home, Destination.Search, Destination.Library)
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    val isMainTab = destinations.any { destination ->
+        currentDestination?.hierarchy?.any { it.route == destination.route } == true
+    }
+    val playerViewModel: PlayerViewModel = viewModel()
+
+    RequestNotificationPermission()
+
     Scaffold(
-        topBar = { BrandHeader() },
+        topBar = { if (isMainTab) BrandHeader() },
         bottomBar = {
-            Column {
-                MiniPlayerStub()
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    val navBackStackEntry by navController.currentBackStackEntryAsState()
-                    val currentDestination = navBackStackEntry?.destination
-                    destinations.forEach { destination ->
-                        val selected =
-                            currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(destination.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+            if (isMainTab) {
+                Column {
+                    MiniPlayer(
+                        playerViewModel = playerViewModel,
+                        onOpenPlayer = { navController.navigate(PlayerRoute) },
+                    )
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        destinations.forEach { destination ->
+                            val selected =
+                                currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(destination.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(destination.iconRes),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                            label = { Text(stringResource(destination.labelRes)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedTextColor = PvsrGreen,
-                                selectedIconColor = PvsrGreen,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                indicatorColor = MaterialTheme.colorScheme.surface,
-                            ),
-                        )
+                                },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(destination.iconRes),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                },
+                                label = { Text(stringResource(destination.labelRes)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedTextColor = PvsrGreen,
+                                    selectedIconColor = PvsrGreen,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    indicatorColor = MaterialTheme.colorScheme.surface,
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -114,16 +144,30 @@ private fun MainScreen() {
         ) {
             composable(Destination.Home.route) { HomeScreen() }
             composable(Destination.Search.route) { SearchScreen() }
-            composable(Destination.Library.route) { LibraryScreen() }
+            composable(Destination.Library.route) {
+                LibraryScreen(onLoginClick = { navController.navigate(LoginRoute) })
+            }
+            composable(PlayerRoute) {
+                PlayerScreen(onBack = { navController.popBackStack() })
+            }
+            composable(LoginRoute) {
+                LoginScreen(onBack = { navController.popBackStack() })
+            }
         }
     }
 }
 
+/** Mini-player de verdade: mostra a faixa tocando e o play/pause funciona. */
 @Composable
-private fun MiniPlayerStub() {
+private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Unit) {
+    val track by playerViewModel.currentTrack.collectAsState()
+    val isPlaying by playerViewModel.isPlaying.collectAsState()
+    val current = track ?: return
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpenPlayer() },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -131,27 +175,60 @@ private fun MiniPlayerStub() {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            CoverArt(
+            CoverImage(
+                imageUrl = current.thumbnailUrl,
                 gradient = listOf(Color(0xFF00695C), Color(0xFF0B3D1E)),
                 iconRes = R.drawable.ic_music_note,
-                size = 48.dp,
+                modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.track_levitar),
+                    text = current.title,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(R.string.track_levitar_sub),
+                    text = current.artist,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            GreenPlayButton(48.dp)
+            IconButton(onClick = { playerViewModel.togglePlayPause() }) {
+                Icon(
+                    painter = painterResource(
+                        if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
+                    ),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Android 13+ exige pedir a permissão para mostrar a notificação do player. */
+@Composable
+private fun RequestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* O player funciona sem a notificação; só some o controle dela. */ }
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

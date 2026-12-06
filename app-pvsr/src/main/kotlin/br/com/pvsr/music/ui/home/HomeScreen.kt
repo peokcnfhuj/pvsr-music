@@ -1,11 +1,14 @@
-// PVSR Music — Início com dados REAIS do YouTube Music.
+// PVSR Music — Início IGUAL ao mockup de referência.
 //
-// As seções vêm do YouTube.home(): títulos, músicas e playlists de
-// verdade, com capas reais. Tocar numa música toca o áudio; tocar num
-// cartão de playlist/álbum toca as músicas dele. Sem login também
-// funciona (conteúdo anônimo); nada aqui é lista fixa.
+// Estrutura fixa, sempre nesta ordem: saudação, "Feito para você" em
+// grade 2x2, "Tocando agora em alta" com as músicas mais virais. Os
+// títulos das seções são fixos — o que muda é só o conteúdo, que vem
+// de verdade do YouTube Music (playlists da Início e paradas oficiais).
+// "Ver tudo" expande a seção e vira "Ver menos"; o "..." de cada
+// música abre o menu (Tocar agora / Curtir).
 package br.com.pvsr.music.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.pvsr.music.R
-import br.com.pvsr.music.data.HomeSection
-import br.com.pvsr.music.data.PlaylistRef
 import br.com.pvsr.music.data.formatDuration
 import br.com.pvsr.music.ui.common.PlaylistCard
 import br.com.pvsr.music.ui.common.TrackRow
@@ -46,11 +48,18 @@ import java.time.LocalTime
 private val CardGradient = listOf(Color(0xFF1DB954), Color(0xFF0B3D1E))
 private val SongGradient = listOf(Color(0xFF00695C), Color(0xFF0B3D1E))
 
+private const val GRID_COLLAPSED_COUNT = 4
+private const val TRENDING_COLLAPSED_COUNT = 5
+private const val TRENDING_EXPANDED_COUNT = 20
+
 @Composable
 fun HomeScreen() {
     val viewModel: HomeViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
     val playError by viewModel.playError.collectAsState()
+    val favoriteIds by viewModel.favoriteIds.collectAsState()
+    var gridExpanded by remember { mutableStateOf(false) }
+    var trendingExpanded by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -115,14 +124,80 @@ fun HomeScreen() {
                 }
             }
             is HomeUiState.Success -> {
-                state.sections.forEach { section ->
+                if (state.madeForYou.isNotEmpty()) {
                     item {
-                        SectionBlock(
-                            section = section,
-                            onPlayTrack = { track -> viewModel.play(track, section.songs) },
-                            onPlayPlaylist = { playlist -> viewModel.playPlaylist(playlist) },
+                        SectionHeader(
+                            title = stringResource(R.string.section_made_for_you),
+                            expanded = gridExpanded,
+                            onToggleExpand = { gridExpanded = !gridExpanded },
                         )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        // Grade fixa 2x2, como no mockup: os 4 primeiros
+                        // cartões em 2 colunas, sem rolagem horizontal. A
+                        // Início continua rolando verticalmente como um todo.
+                        val gridCards = if (gridExpanded) {
+                            state.madeForYou
+                        } else {
+                            state.madeForYou.take(GRID_COLLAPSED_COUNT)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            gridCards.chunked(2).forEach { row ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    row.forEach { card ->
+                                        PlaylistCard(
+                                            title = card.title,
+                                            subtitle = card.subtitle ?: "",
+                                            gradient = CardGradient,
+                                            iconRes = R.drawable.ic_music_note,
+                                            imageUrl = card.thumbnailUrl,
+                                            modifier = Modifier.weight(1f),
+                                            onClick = { viewModel.playPlaylist(card) },
+                                        )
+                                    }
+                                    if (row.size < 2) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
                         Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
+                if (state.trending.isNotEmpty()) {
+                    item {
+                        SectionHeader(
+                            title = stringResource(R.string.section_trending),
+                            expanded = trendingExpanded,
+                            onToggleExpand = { trendingExpanded = !trendingExpanded },
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val tracks = if (trendingExpanded) {
+                            state.trending.take(TRENDING_EXPANDED_COUNT)
+                        } else {
+                            state.trending.take(TRENDING_COLLAPSED_COUNT)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            tracks.forEach { track ->
+                                TrackRow(
+                                    title = track.title,
+                                    subtitle = listOfNotNull(
+                                        track.artist.takeIf { it.isNotBlank() },
+                                        track.album,
+                                        formatDuration(track.durationSeconds).takeIf { it.isNotBlank() },
+                                    ).joinToString(" • "),
+                                    gradient = SongGradient,
+                                    iconRes = R.drawable.ic_music_note,
+                                    imageUrl = track.thumbnailUrl,
+                                    isFavorite = favoriteIds.contains(track.videoId),
+                                    onToggleFavorite = { viewModel.toggleFavorite(track) },
+                                    onClick = { viewModel.play(track, state.trending) },
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
             }
@@ -130,79 +205,31 @@ fun HomeScreen() {
     }
 }
 
+/** Título da seção à esquerda e "Ver tudo" / "Ver menos" em verde à direita. */
 @Composable
-private fun SectionBlock(
-    section: HomeSection,
-    onPlayTrack: (br.com.pvsr.music.data.Track) -> Unit,
-    onPlayPlaylist: (PlaylistRef) -> Unit,
+private fun SectionHeader(
+    title: String,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
 ) {
-    Text(
-        text = section.title,
-        color = Color.White,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-    )
-    Spacer(modifier = Modifier.height(12.dp))
-    if (section.cards.isNotEmpty()) {
-        if (section.title.equals("Feito para você", ignoreCase = true)) {
-            // Grade fixa 2×2, como no mockup: os 4 primeiros cartões em
-            // 2 colunas, sem rolagem horizontal. A Início continua
-            // rolando verticalmente como um todo.
-            val gridCards = section.cards.take(4)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                gridCards.chunked(2).forEach { row ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        row.forEach { card ->
-                            PlaylistCard(
-                                title = card.title,
-                                subtitle = card.subtitle ?: "",
-                                gradient = CardGradient,
-                                iconRes = R.drawable.ic_music_note,
-                                imageUrl = card.thumbnailUrl,
-                                modifier = Modifier.weight(1f),
-                                onClick = { onPlayPlaylist(card) },
-                            )
-                        }
-                        if (row.size < 2) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(section.cards, key = { it.playlistId + it.title }) { card ->
-                    PlaylistCard(
-                        title = card.title,
-                        subtitle = card.subtitle ?: "",
-                        gradient = CardGradient,
-                        iconRes = R.drawable.ic_music_note,
-                        imageUrl = card.thumbnailUrl,
-                        modifier = Modifier.fillParentMaxWidth(0.45f),
-                        onClick = { onPlayPlaylist(card) },
-                    )
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-    }
-    section.songs.forEach { track ->
-        TrackRow(
-            title = track.title,
-            subtitle = listOfNotNull(
-                track.artist.takeIf { it.isNotBlank() },
-                track.album,
-                formatDuration(track.durationSeconds).takeIf { it.isNotBlank() },
-            ).joinToString(" • "),
-            gradient = SongGradient,
-            iconRes = R.drawable.ic_music_note,
-            imageUrl = track.thumbnailUrl,
-            onClick = { onPlayTrack(track) },
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = title,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            modifier = Modifier.weight(1f),
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(if (expanded) R.string.see_less else R.string.see_all),
+            color = PvsrGreen,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            modifier = Modifier.clickable { onToggleExpand() },
+        )
     }
 }
 

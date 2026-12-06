@@ -17,16 +17,44 @@ import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
 
 class YouTubeRepository(private val sessionStore: SessionStore) {
 
-    /** Aplica a sessão salva (cookie colado) no motor, na abertura do app. */
+    /**
+     * Aplica a sessão salva no motor, na abertura do app.
+     *
+     * CORREÇÃO (05/12): a versão anterior voltava sem aplicar nada quando
+     * não havia cookie — então um usuário anônimo ficava com o estado
+     * vazio (sem visitorData, sem poToken) e o player falhava. Agora o
+     * visitorData e o poToken salvos valem mesmo sem login. E quando há
+     * poToken salvo, liga o webClientPoTokenEnabled — sem essa flag o
+     * motor ignora o poToken (resolvePlayerPoToken/resolveGvsPoToken
+     * devolvem null) e o WEB_REMIX continua sem pot= na URL.
+     */
     fun restoreSession() {
         val cookie = sessionStore.youtubeCookie
-        if (cookie.isNullOrBlank()) return
+        val poToken = sessionStore.youtubePoToken?.takeIf { it.isNotBlank() }
         YouTube.authState = PlaybackAuthState(
-            cookie = cookie,
+            cookie = cookie?.takeIf { it.isNotBlank() },
             visitorData = sessionStore.youtubeVisitorData,
             dataSyncId = sessionStore.youtubeDataSyncId,
-            poToken = sessionStore.youtubePoToken,
+            poToken = poToken,
+            webClientPoTokenEnabled = poToken != null,
         ).normalized()
+    }
+
+    /**
+     * Garante um visitorData antes de tocar: usa o salvo, e se não houver
+     * nenhum, busca um novo no YouTube e guarda para as próximas aberturas.
+     * Não faz nada quando já existe um — é barato chamar antes de tocar.
+     */
+    suspend fun ensureVisitorData() {
+        if (!YouTube.visitorData.isNullOrBlank()) return
+        val saved = sessionStore.youtubeVisitorData?.takeIf { it.isNotBlank() }
+        if (saved != null) {
+            YouTube.visitorData = saved
+            return
+        }
+        val fetched = YouTube.visitorData().getOrNull()?.takeIf { it.isNotBlank() } ?: return
+        YouTube.visitorData = fetched
+        sessionStore.youtubeVisitorData = fetched
     }
 
     fun hasLogin(): Boolean = !sessionStore.youtubeCookie.isNullOrBlank()
@@ -42,11 +70,14 @@ class YouTubeRepository(private val sessionStore: SessionStore) {
         withContext(Dispatchers.IO) {
             val normalizedCookie = cookie.trim()
             require(normalizedCookie.isNotBlank()) { "cookie vazio" }
+            val normalizedPoToken = poToken?.trim()?.takeIf { it.isNotBlank() }
             val initial = PlaybackAuthState(
                 cookie = normalizedCookie,
                 visitorData = sessionStore.youtubeVisitorData,
                 dataSyncId = sessionStore.youtubeDataSyncId,
-                poToken = poToken?.trim()?.takeIf { it.isNotBlank() },
+                poToken = normalizedPoToken,
+                // Sem essa flag o motor ignora o poToken colado.
+                webClientPoTokenEnabled = normalizedPoToken != null,
             ).normalized()
             YouTube.authState = initial
             val dataSyncId = YouTube.accountDataSyncId().getOrThrow()

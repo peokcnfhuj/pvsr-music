@@ -49,10 +49,13 @@ class PvsrApp : Application() {
         sessionStore = SessionStore(this)
         youTubeRepository = YouTubeRepository(sessionStore)
         spotifyRepository = SpotifyRepository(sessionStore, youTubeRepository)
-        playerRepository = PlayerRepository(this, spotifyRepository, applicationScope)
+        playerRepository = PlayerRepository(this, spotifyRepository, youTubeRepository, applicationScope)
 
         youTubeRepository.restoreSession()
         applicationScope.launch {
+            // Busca o visitorData em segundo plano para a primeira música
+            // não pagar esse custo (não faz nada se já houver um salvo).
+            runCatching { youTubeRepository.ensureVisitorData() }
             runCatching { spotifyRepository.ensureToken() }
         }
     }

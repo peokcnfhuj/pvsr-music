@@ -24,6 +24,7 @@ import androidx.media3.session.SessionToken
 import br.com.pvsr.music.data.SpotifyRepository
 import br.com.pvsr.music.data.Track
 import br.com.pvsr.music.data.TrackSource
+import br.com.pvsr.music.data.YouTubeRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -41,6 +42,7 @@ enum class RepeatMode {
 class PlayerRepository(
     private val context: Context,
     private val spotifyRepository: SpotifyRepository,
+    private val youTubeRepository: YouTubeRepository,
     private val applicationScope: CoroutineScope,
 ) {
     private val _currentTrack = MutableStateFlow<Track?>(null)
@@ -91,7 +93,12 @@ class PlayerRepository(
         override fun onPlayerError(error: PlaybackException) {
             _isBuffering.value = false
             _isPlaying.value = false
-            _error.value = error.message ?: "Erro de reprodução"
+            // A mensagem crua do ExoPlayer ("Source error") não diz nada na
+            // tela; mostra o que realmente aconteceu (ex.: "Response code:
+            // 403") para o próximo teste dizer exatamente o que falhou.
+            val detail = error.message?.takeIf { it.isNotBlank() }
+                ?: "erro ${error.errorCode}"
+            _error.value = "Erro ao tocar: $detail. Tente outra música."
         }
     }
 
@@ -126,6 +133,9 @@ class PlayerRepository(
         applicationScope.launch {
             try {
                 val playable = resolvePlayable(track)
+                // Garante o visitorData antes de resolver o áudio (não faz
+                // nada quando já existe um).
+                youTubeRepository.ensureVisitorData()
                 val url = StreamResolver.resolveStreamUrl(playable.videoId)
                 val controller = awaitController() ?: return@launch
                 val mediaItem = MediaItem.Builder()

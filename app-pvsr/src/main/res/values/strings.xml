@@ -9,11 +9,17 @@
     <string name="greeting_morning">Bom dia,</string>
     <string name="greeting_afternoon">Boa tarde,</string>
     <string name="greeting_evening">Boa noite,</string>
-    <string name="greeting_question">O que vamos ouvir hoje?</string>
+    <string name="greeting_question">O que você quer ouvir hoje?</string>
 
     <!-- Início -->
     <string name="section_made_for_you">Feito para você</string>
     <string name="section_trending">Tocando agora em alta</string>
+    <string name="see_all">Ver tudo</string>
+    <string name="see_less">Ver menos</string>
+    <string name="menu_play_now">Tocar agora</string>
+    <string name="menu_favorite">Curtir</string>
+    <string name="menu_unfavorite">Descurtir</string>
+    <string name="more_options">Mais opções</string>
     <string name="playlist_liked">Músicas Curtidas</string>
     <string name="playlist_liked_sub">137 músicas • Você curtiu</string>
     <string name="playlist_discover">Descobertas PVSR</string>
@@ -49,6 +55,8 @@
     <string name="library_placeholder">Faça login para ver suas playlists, curtidas e álbuns.</string>
     <string name="library_login_button">Entrar com YouTube Music ou Spotify</string>
     <string name="library_liked_songs">Músicas Curtidas</string>
+    <string name="library_local_favorites">Curtidas neste aparelho</string>
+    <string name="library_no_local_favorites">Nenhuma música curtida ainda — toque no coração para salvar.</string>
     <string name="library_spotify_playlists">Playlists do Spotify</string>
     <string name="library_loading">Carregando sua biblioteca…</string>
     <string name="chip_liked">Curtidas</string>

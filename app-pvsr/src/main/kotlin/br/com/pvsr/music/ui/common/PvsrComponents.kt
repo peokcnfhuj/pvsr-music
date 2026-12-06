@@ -4,11 +4,11 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,9 +16,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,69 +45,72 @@ import br.com.pvsr.music.ui.theme.PvsrCard
 import br.com.pvsr.music.ui.theme.PvsrGreen
 import br.com.pvsr.music.ui.theme.PvsrGreenBright
 import br.com.pvsr.music.ui.theme.PvsrOnSurfaceMuted
-import br.com.pvsr.music.ui.theme.PvsrSurface
 import coil3.compose.AsyncImage
 
 /**
- * Marca do PVSR Music: a logo oficial (nota de música verde em forma de P,
- * arquivo ic_pmusic_mark.png, recorte do símbolo da logo). Fica num círculo,
- * como no mockup de referência.
+ * Marca DENTRO do app: onda de som verde (barrinhas, ic_waveform.xml),
+ * igual ao mockup de referência. Nada de círculo, nada da nota Pmusic
+ * no cabeçalho — a logo Pmusic (nota) só é o ícone do aplicativo na
+ * tela inicial do celular, nunca dentro do app.
  */
 @Composable
 fun PvsrLogoMark(size: Dp = 40.dp) {
     Image(
-        painter = painterResource(R.drawable.ic_pmusic_mark),
+        painter = painterResource(R.drawable.ic_waveform),
         contentDescription = stringResource(R.string.app_name),
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape),
+        modifier = Modifier.size(size),
     )
 }
 
 /**
- * Cabeçalho da marca, igual ao da referência: cartão arredondado com o logo
- * e "PVSR Music" à esquerda e o avatar à direita. Fica no topo de todas as
- * telas (topBar do Scaffold).
+ * Cabeçalho da marca, igual ao do mockup: onda de som verde + "PVSR
+ * Music" à esquerda e a lupa de busca e o avatar à direita, direto
+ * sobre o fundo preto — sem cartão cinza atrás.
+ * Fica no topo de todas as telas (topBar do Scaffold).
  */
 @Composable
-fun BrandHeader() {
-    Box(
+fun BrandHeader(onSearchClick: (() -> Unit)? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(PvsrSurface)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-            PvsrLogoMark(40.dp)
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = stringResource(R.string.app_name),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF535353)),
+        PvsrLogoMark(40.dp)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = stringResource(R.string.app_name),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        if (onSearchClick != null) {
+            IconButton(
+                onClick = onSearchClick,
+                modifier = Modifier.size(40.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_person),
-                    contentDescription = null,
-                    tint = Color(0xFF121212),
-                    modifier = Modifier.size(22.dp),
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.search_title),
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp),
                 )
             }
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF535353)),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_person),
+                contentDescription = null,
+                tint = Color(0xFF121212),
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
@@ -186,7 +197,9 @@ fun GreenPlayButton(size: Dp = 56.dp) {
     }
 }
 
-/** Cartão de playlist da grade "Feito para você". */
+/** Cartão de playlist da grade "Feito para você", igual ao do mockup:
+ *  capa quadrada centralizada dentro do cartão e título e subtítulo
+ *  centralizados embaixo dela. */
 @Composable
 fun PlaylistCard(
     title: String,
@@ -198,43 +211,49 @@ fun PlaylistCard(
     onClick: (() -> Unit)? = null,
 ) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(PvsrCard)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
     ) {
-        // Capa de ponta a ponta no topo do cartão, como no mockup: o
-        // arredondamento de 12dp do cartão corta os cantos de cima.
         CoverImage(
             imageUrl = imageUrl,
             gradient = gradient,
             iconRes = iconRes,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(140.dp),
-            corner = 0.dp,
+                .aspectRatio(1f)
+                .padding(12.dp),
+            corner = 8.dp,
         )
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
-            Text(
-                text = title,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                color = PvsrOnSurfaceMuted,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            text = title,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        Text(
+            text = subtitle,
+            color = PvsrOnSurfaceMuted,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
-/** Linha de faixa da seção "Tocando agora em alta" / listas. */
+/** Linha de faixa da seção "Tocando agora em alta" / listas.
+ *  Com onToggleFavorite, mostra o "..." do mockup, que abre o menu
+ *  (Tocar agora / Curtir ou Descurtir). Sem ele, a linha fica como
+ *  antes — por isso as outras telas não mudam nada. */
 @Composable
 fun TrackRow(
     title: String,
@@ -245,8 +264,11 @@ fun TrackRow(
     modifier: Modifier = Modifier,
     imageUrl: String? = null,
     badge: String? = null,
+    isFavorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -291,6 +313,50 @@ fun TrackRow(
         if (showPlayButton) {
             Spacer(modifier = Modifier.width(12.dp))
             GreenPlayButton(56.dp)
+        }
+        if (onToggleFavorite != null) {
+            Spacer(modifier = Modifier.width(4.dp))
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more_vert),
+                        contentDescription = stringResource(R.string.more_options),
+                        tint = PvsrOnSurfaceMuted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    if (onClick != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_play_now)) },
+                            onClick = {
+                                menuExpanded = false
+                                onClick()
+                            },
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (isFavorite) R.string.menu_unfavorite
+                                    else R.string.menu_favorite,
+                                ),
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onToggleFavorite()
+                        },
+                    )
+                }
+            }
         }
     }
 }

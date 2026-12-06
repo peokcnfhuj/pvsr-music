@@ -8,7 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,8 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -31,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -57,6 +61,7 @@ import br.com.pvsr.music.ui.player.PlayerViewModel
 import br.com.pvsr.music.ui.search.SearchScreen
 import br.com.pvsr.music.ui.theme.PVSRMusicTheme
 import br.com.pvsr.music.ui.theme.PvsrGreen
+import br.com.pvsr.music.ui.theme.PvsrGreenBright
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -157,23 +162,27 @@ private fun MainScreen() {
     }
 }
 
-/** Mini-player de verdade: mostra a faixa tocando e o play/pause funciona. */
+/** Mini-player de verdade: mostra a faixa tocando e o play/pause funciona.
+ *  Barra verde flutuante, igual ao mockup de referência: fundo verde
+ *  #1DB954, texto preto e botão redondo preto com o ícone verde. */
 @Composable
 private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Unit) {
     val track by playerViewModel.currentTrack.collectAsState()
     val isPlaying by playerViewModel.isPlaying.collectAsState()
     val current = track ?: return
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = PvsrGreen,
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
             .clickable { onOpenPlayer() },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             CoverImage(
                 imageUrl = current.thumbnailUrl,
@@ -185,7 +194,7 @@ private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Uni
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = current.title,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     maxLines = 1,
@@ -193,21 +202,28 @@ private fun MiniPlayer(playerViewModel: PlayerViewModel, onOpenPlayer: () -> Uni
                 )
                 Text(
                     text = current.artist,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.Black.copy(alpha = 0.7f),
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            IconButton(onClick = { playerViewModel.togglePlayPause() }) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black)
+                    .clickable { playerViewModel.togglePlayPause() },
+            ) {
                 Icon(
                     painter = painterResource(
                         if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
                     ),
                     contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp),
+                    tint = PvsrGreenBright,
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }

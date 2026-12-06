@@ -8,6 +8,8 @@ package br.com.pvsr.music.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -142,17 +144,47 @@ private fun SectionBlock(
     )
     Spacer(modifier = Modifier.height(12.dp))
     if (section.cards.isNotEmpty()) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(section.cards, key = { it.playlistId + it.title }) { card ->
-                PlaylistCard(
-                    title = card.title,
-                    subtitle = card.subtitle ?: "",
-                    gradient = CardGradient,
-                    iconRes = R.drawable.ic_music_note,
-                    imageUrl = card.thumbnailUrl,
-                    modifier = Modifier.fillParentMaxWidth(0.45f),
-                    onClick = { onPlayPlaylist(card) },
-                )
+        if (section.title.equals("Feito para você", ignoreCase = true)) {
+            // Grade fixa 2×2, como no mockup: os 4 primeiros cartões em
+            // 2 colunas, sem rolagem horizontal. A Início continua
+            // rolando verticalmente como um todo.
+            val gridCards = section.cards.take(4)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                gridCards.chunked(2).forEach { row ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        row.forEach { card ->
+                            PlaylistCard(
+                                title = card.title,
+                                subtitle = card.subtitle ?: "",
+                                gradient = CardGradient,
+                                iconRes = R.drawable.ic_music_note,
+                                imageUrl = card.thumbnailUrl,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onPlayPlaylist(card) },
+                            )
+                        }
+                        if (row.size < 2) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(section.cards, key = { it.playlistId + it.title }) { card ->
+                    PlaylistCard(
+                        title = card.title,
+                        subtitle = card.subtitle ?: "",
+                        gradient = CardGradient,
+                        iconRes = R.drawable.ic_music_note,
+                        imageUrl = card.thumbnailUrl,
+                        modifier = Modifier.fillParentMaxWidth(0.45f),
+                        onClick = { onPlayPlaylist(card) },
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.height(12.dp))

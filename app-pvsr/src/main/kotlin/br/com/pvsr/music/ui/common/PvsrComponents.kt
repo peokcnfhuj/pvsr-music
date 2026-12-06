@@ -1,6 +1,7 @@
 package br.com.pvsr.music.ui.common
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,45 +41,20 @@ import br.com.pvsr.music.ui.theme.PvsrSurface
 import coil3.compose.AsyncImage
 
 /**
- * Marca do PVSR Music: círculo verde com três barras de som pretas.
- * Ecoa o logo da referência (barras de som dentro do círculo verde).
+ * Marca do PVSR Music: a logo oficial (nota de música verde em forma de P,
+ * arquivo ic_pmusic_mark.png, recorte do símbolo da logo). Fica num círculo,
+ * como no mockup de referência.
  */
 @Composable
 fun PvsrLogoMark(size: Dp = 40.dp) {
-    Box(
-        contentAlignment = Alignment.Center,
+    Image(
+        painter = painterResource(R.drawable.ic_pmusic_mark),
+        contentDescription = stringResource(R.string.app_name),
+        contentScale = ContentScale.Crop,
         modifier = Modifier
             .size(size)
-            .clip(CircleShape)
-            .background(PvsrGreen),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(size * 0.28f)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.Black),
-            )
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(size * 0.45f)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.Black),
-            )
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(size * 0.34f)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.Black),
-            )
-        }
-    }
+            .clip(CircleShape),
+    )
 }
 
 /**
@@ -225,9 +201,10 @@ fun PlaylistCard(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(PvsrCard)
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(10.dp),
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
     ) {
+        // Capa de ponta a ponta no topo do cartão, como no mockup: o
+        // arredondamento de 12dp do cartão corta os cantos de cima.
         CoverImage(
             imageUrl = imageUrl,
             gradient = gradient,
@@ -235,23 +212,25 @@ fun PlaylistCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(140.dp),
+            corner = 0.dp,
         )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = title,
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = subtitle,
-            color = PvsrOnSurfaceMuted,
-            fontSize = 12.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+            Text(
+                text = title,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                color = PvsrOnSurfaceMuted,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

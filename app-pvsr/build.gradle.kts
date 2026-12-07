@@ -21,8 +21,8 @@ android {
         applicationId = "br.com.pvsr.music"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -34,11 +34,16 @@ android {
             versionNameSuffix = "-dev"
         }
         release {
-            // ATENÇÃO (v1): o release do app novo e o do rebrand têm o
-            // mesmo applicationId (br.com.pvsr.music) — os dois não cabem
-            // instalados juntos como release. Só o debug é construído por
-            // enquanto; o ID final se resolve na v1 (o módulo do rebrand
-            // sai ou muda de ID). Não assinar este release sem decidir isso.
+            // Release assinado com a chave FIXA de lançamento (segredos
+            // PVSR_KEYSTORE_BASE64, PVSR_KEY_ALIAS, PVSR_KEYSTORE_PASSWORD
+            // e PVSR_KEY_PASSWORD no GitHub — workflow release-pvsr-app.yml).
+            // A assinatura fixa é o que permite atualizar o app por cima,
+            // sem desinstalar (a chave debug muda a cada runner e o Android
+            // recusa a atualização). Quem tem o debug instalado
+            // (br.com.pvsr.music.dev) precisa desinstalar UMA vez para
+            // migrar para este release (br.com.pvsr.music); depois disso,
+            // as atualizações instalam por cima. O módulo do rebrand (:app)
+            // não é mais distribuído, então o release é deste módulo.
             isMinifyEnabled = false
         }
     }

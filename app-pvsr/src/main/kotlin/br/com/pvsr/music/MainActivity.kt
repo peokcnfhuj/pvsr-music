@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +32,15 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +71,9 @@ import br.com.pvsr.music.ui.search.SearchScreen
 import br.com.pvsr.music.ui.theme.PVSRMusicTheme
 import br.com.pvsr.music.ui.theme.PvsrGreen
 import br.com.pvsr.music.ui.theme.PvsrGreenBright
+import br.com.pvsr.music.update.AppUpdate
+import br.com.pvsr.music.update.UpdateChecker
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,6 +107,20 @@ private fun MainScreen() {
     val playerViewModel: PlayerViewModel = viewModel()
 
     RequestNotificationPermission()
+
+    /** Aviso de atualização: confere a release mais recente no GitHub ao
+     *  abrir o app. Nunca trava nada — sem rede, só não aparece. */
+    val context = LocalContext.current
+    val updateScope = rememberCoroutineScope()
+    var pendingUpdate by remember { mutableStateOf<AppUpdate?>(null) }
+    var updateDownloading by remember { mutableStateOf(false) }
+    var updateDownloadError by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val found = UpdateChecker.checkForUpdate()
+        if (found != null && !UpdateChecker.wasDismissed(context, found.version)) {
+            pendingUpdate = found
+        }
+    }
 
     /** Troca de aba guardando o estado da aba anterior (volta como estava). */
     val navigateToTab: (String) -> Unit = { route ->
@@ -166,6 +191,33 @@ private fun MainScreen() {
             composable(LoginRoute) {
                 LoginScreen(onBack = { navController.popBackStack() })
             }
+        }
+
+        pendingUpdate?.let { appUpdate ->
+            UpdateDialog(
+                update = appUpdate,
+                downloading = updateDownloading,
+                downloadError = updateDownloadError,
+                onDismiss = {
+                    UpdateChecker.markDismissed(context, appUpdate.version)
+                    pendingUpdate = null
+                },
+                onDownload = {
+                    updateDownloading = true
+                    updateDownloadError = false
+                    updateScope.launch {
+                        val apk = UpdateChecker.downloadApk(context, appUpdate)
+                        updateDownloading = false
+                        if (apk != null) {
+                            UpdateChecker.markDismissed(context, appUpdate.version)
+                            pendingUpdate = null
+                            UpdateChecker.installApk(context, apk)
+                        } else {
+                            updateDownloadError = true
+                        }
+                    }
+                },
+            )
         }
     }
 }
@@ -273,4 +325,51 @@ private fun RequestNotificationPermission() {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+}
+
+/** Aviso de nova versão: baixa o APK e abre o instalador do sistema.
+ *  A atualização instala por cima — não precisa desinstalar. */
+@Composable
+private fun UpdateDialog(
+    update: AppUpdate,
+    downloading: Boolean,
+    downloadError: Boolean,
+    onDismiss: () -> Unit,
+    onDownload: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.update_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.update_message, update.version))
+                if (downloadError) {
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(
+                        text = stringResource(R.string.update_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDownload, enabled = !downloading) {
+                if (downloading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.update_downloading))
+                } else {
+                    Text(stringResource(R.string.update_download))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !downloading) {
+                Text(stringResource(R.string.update_later))
+            }
+        },
+    )
 }

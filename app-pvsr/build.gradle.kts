@@ -55,6 +55,9 @@ android {
 
     buildFeatures {
         compose = true
+        // Necessário para o UpdateChecker.kt (usa BuildConfig.VERSION_NAME):
+        // no AGP atual a classe BuildConfig só é gerada com isto ligado.
+        buildConfig = true
     }
 
     lint {

@@ -1,0 +1,126 @@
+name: Release PVSR App (assinada)
+
+# Gera o APK RELEASE do módulo :app-pvsr assinado com a chave FIXA de
+# lançamento (segredos PVSR_KEYSTORE_BASE64, PVSR_KEY_ALIAS,
+# PVSR_KEYSTORE_PASSWORD e PVSR_KEY_PASSWORD no GitHub) e publica na
+# release v{version}-app-pvsr (ex.: v1.1.0-app-pvsr).
+#
+# Por que assinar: a assinatura fixa é o que permite atualizar o app por
+# cima, sem desinstalar. O APK debug é assinado com uma chave debug nova
+# a cada runner do GitHub Actions, então o Android recusa instalar a
+# atualização por cima (INSTALL_FAILED_UPDATE_INCOMPATIBLE) e o usuário
+# precisa desinstalar. Com a chave fixa, as próximas versões instalam
+# por cima. A migração do debug atual (br.com.pvsr.music.dev) para este
+# release (br.com.pvsr.music) exige UMA desinstalação — depois disso,
+# nunca mais.
+#
+# Disparo manual (workflow_dispatch), na branch app-pvsr-fase-0.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-pvsr:
+    name: Build :app-pvsr release assinado
+    if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set Up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-cleanup: on-success
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Ler versão do Gradle
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app-pvsr/build.gradle.kts)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app-pvsr/build.gradle.kts | head -n 1)
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION_NAME-app-pvsr" >> "$GITHUB_OUTPUT"
+          echo "Versão: $VERSION_NAME (code $VERSION_CODE), tag: v$VERSION_NAME-app-pvsr"
+
+      - name: Verificar se a tag já existe
+        shell: bash
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "A tag $TAG já existe. Suba versionCode/versionName em app-pvsr/build.gradle.kts antes de rodar de novo."
+            exit 1
+          fi
+
+      - name: Build :app-pvsr release APK
+        run: ./gradlew :app-pvsr:assembleRelease
+
+      - name: Assinar APK com a chave fixa PVSR
+        uses: ilharp/sign-android-release@v2.0.0
+        with:
+          releaseDir: app-pvsr/build/outputs/apk/release/
+          signingKey: ${{ secrets.PVSR_KEYSTORE_BASE64 }}
+          keyAlias: ${{ secrets.PVSR_KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.PVSR_KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.PVSR_KEY_PASSWORD }}
+          buildToolsVersion: 35.0.0
+
+      - name: Preparar artefato
+        id: artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app-pvsr/build/outputs/apk/release -maxdepth 1 -type f \( -name '*-signed.apk' -o -name '*-unsigned-signed.apk' \) | head -n 1)"
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "APK assinado não encontrado em app-pvsr/build/outputs/apk/release"
+            find app-pvsr/build/outputs/apk/release -maxdepth 1 -type f -print || true
+            exit 1
+          fi
+          mkdir -p out
+          cp "$APK" out/app-pvsr-release.apk
+          echo "md5=$(md5sum out/app-pvsr-release.apk | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum out/app-pvsr-release.apk | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s out/app-pvsr-release.apk)" >> "$GITHUB_OUTPUT"
+          ls -la out/
+
+      - name: Upload APK assinado
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-pvsr-release
+          path: out/app-pvsr-release.apk
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          VERSION="${{ steps.version.outputs.version_name }}"
+          cat > release_notes.md <<EOF
+          # PVSR Music $VERSION
+
+          APK de lançamento assinado com a chave fixa do PVSR Music.
+          Atualiza por cima da versão anterior — não precisa desinstalar.
+
+          - MD5: ${{ steps.artifact.outputs.md5 }}
+          - SHA-256: ${{ steps.artifact.outputs.sha256 }}
+          - Tamanho: ${{ steps.artifact.outputs.size }} bytes
+          EOF
+          gh release create "$TAG" --title "PVSR Music $VERSION" --notes-file release_notes.md out/app-pvsr-release.apk

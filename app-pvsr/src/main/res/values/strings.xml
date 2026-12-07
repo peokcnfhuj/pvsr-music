@@ -101,4 +101,12 @@
     <string name="retry">Tentar de novo</string>
     <string name="loading">Carregando…</string>
     <string name="home_error">Não foi possível carregar a Início. Verifique a internet.</string>
+
+    <!-- Atualização dentro do app -->
+    <string name="update_title">Nova versão disponível</string>
+    <string name="update_message">PVSR Music %1$s disponível. Baixar e instalar agora? A atualização instala por cima — não precisa desinstalar.</string>
+    <string name="update_download">Baixar e instalar</string>
+    <string name="update_downloading">Baixando…</string>
+    <string name="update_later">Depois</string>
+    <string name="update_error">Não consegui baixar. Verifique a conexão e tente de novo.</string>
 </resources>
